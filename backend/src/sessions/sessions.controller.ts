@@ -1,34 +1,42 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { SessionsService } from './sessions.service.js';
-import { CreateSessionDto } from './dto/create-session.dto.js';
-import { UpdateSessionDto } from './dto/update-session.dto.js';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query
+} from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
+import { SessionsService } from "./sessions.service.js";
+import { CreateSessionDto } from "./dto/create-session.dto.js";
+import { UpdateSessionDto } from "./dto/update-session.dto.js";
+import { QuerySessionsDto } from "./dto/query-sessions.dto.js";
 
+@ApiTags("Sessions")
 @Controller('sessions')
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Post()
-  create(@Body() createSessionDto: CreateSessionDto) {
-    return this.sessionsService.create(createSessionDto);
+  create(@Body() dto: CreateSessionDto) {
+    return this.sessionsService.create(dto);
   }
 
   @Get()
-  findAll() {
-    return this.sessionsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.sessionsService.findOne(+id);
+  findAll(@Query() query: QuerySessionsDto) {
+    return this.sessionsService.findAll(query);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateSessionDto: UpdateSessionDto) {
-    return this.sessionsService.update(+id, updateSessionDto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateSessionDto) {
+    return this.sessionsService.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.sessionsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.sessionsService.remove(id);
   }
 }

@@ -17,8 +17,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '5432')),
+        host: !process.env.DB_HOST || process.env.DB_HOST === 'db'
+          ? '127.0.0.1'
+          : process.env.DB_HOST,
+        port: Number(process.env.DB_PORT || 5432),
         username: config.get<string>('DB_USER', 'kart_user'),
         password: config.get<string>('DB_PASSWORD', 'kart_password_dev'),
         database: config.get<string>('DB_NAME', 'kart_tracker_db'),
@@ -30,7 +32,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     TracksModule,
     SessionsModule
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
