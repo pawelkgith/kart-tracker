@@ -2,12 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
-import { DataTable } from '../components/ui';
+import { DataTable, SessionFormModal, type SessionFormPayload } from '../components/ui';
 import { Pagination } from '../components/ui';
 import { useTrackerStore } from '../store/useTrackerStore';
 import type { Session } from "../types/api";
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Column } from '../components/ui/DataTable';
+import { SquarePen } from 'lucide-react';
 
 const formatLapTime = (ms: number): string => {
   const minutes = Math.floor(ms/ 60000);
@@ -22,10 +23,41 @@ export function SessionsPage() {
   const setResourcePage = useTrackerStore((state) => state.setResourcePage);
   const setResourceLimit = useTrackerStore((state) => state.setResourceLimit);
   const toggleResourceSort = useTrackerStore((state) => state.toggleResourceSort);
+  const driversItems = useTrackerStore((state) => state.drivers.items);
+  const tracksItems = useTrackerStore((state) => state.tracks.items);
+  const createResource = useTrackerStore((state) => state.createResource);
+  const updateResource = useTrackerStore((state) => state.updateResource);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<Session | null>(null);
 
   useEffect(() => {
     loadResource('sessions');
+    loadResource('drivers', { limit: 100, offset: 0 });
+    loadResource('tracks', { limit: 100, offset: 0 });
   }, [loadResource]);
+
+  const openCreateModal = () => {
+    setEditingSession(null);
+    setIsOpen(true);
+  }
+
+  const openEditModal = (session: Session) => {
+    setEditingSession(session);
+    setIsOpen(true);
+  }
+
+  const closeModal = () => {
+    setEditingSession(null);
+    setIsOpen(false);
+  }
+
+  const handleSubmitSession = async (payload: SessionFormPayload) => {
+    if(editingSession)
+      updateResource('sessions', editingSession.id, payload);
+    else 
+      createResource('sessions', payload);
+  };
 
   const columns: Column<Session>[] = [
     {
@@ -76,6 +108,22 @@ export function SessionsPage() {
           {row.track ? row.track.name : `Track #${row.trackId}`}
         </span>
       )
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (row) => (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={(e) => {
+            e.stopPropagation();
+            openEditModal(row);
+          }}
+        >
+          <SquarePen className="h-4 w-4" />
+        </Button>
+      )
     }
   ];
 
@@ -85,7 +133,7 @@ export function SessionsPage() {
         tag="01 // SESSIONS"
         title="Racing sessions"
         subtitle="Browse and manage racing sessions."
-        actions={<Button>+ Add session</Button>}
+        actions={<Button onClick={openCreateModal}>+ Add session</Button>}
       />
 
       {sessionsState.error && (
@@ -114,6 +162,15 @@ export function SessionsPage() {
         offset={sessionsState.offset}
         onPageChange={(newOffset) => setResourcePage('sessions', newOffset)}
         onLimitChange={(newLimit) => setResourceLimit('sessions', newLimit)}
+      />
+
+      <SessionFormModal
+        isOpen={isOpen}
+        initialData={editingSession}
+        drivers={driversItems}
+        tracks={tracksItems}
+        onClose={closeModal}
+        onSubmitPayload={handleSubmitSession}
       />
     </div>
   );

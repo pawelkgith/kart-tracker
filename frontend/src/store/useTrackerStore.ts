@@ -21,6 +21,15 @@ interface TrackerState {
   setResourcePage: (resource: TableResource, newOffset: number) => Promise<void>;
   setResourceLimit: (resource: TableResource, newLimit: number) => Promise<void>;
   toggleResourceSort: (resource: TableResource, columnKey: string) => Promise<void>;
+  createResource: <TData, TBody>(
+    resource: TableResource,
+    payload: TBody
+  ) => Promise<TData>;
+  updateResource: <TData, TBody>(
+    resource: TableResource,
+    id: number,
+    payload: TBody
+  ) => Promise<TData>;
 };
 
 function normalizePaginated<T>(
@@ -120,4 +129,26 @@ export const useTrackerStore = create<TrackerState>((set, get) => ({
       sortBy === columnKey && order === 'ASC' ? 'DESC' : 'ASC';
     await get().loadResource(resource, { sortBy: columnKey, order: nextOrder, offset: 0 })
   },
+
+  createResource: async(resource, payload) => {
+    const endpoint = RESOURCE_ENDPOINTS[resource];
+    try {
+      const { data } = await apiClient.post(endpoint, payload);
+      await get().loadResource(resource, { offset: 0 });
+      return data;
+    } catch(err) {
+      throw new Error(extractErrorMessage(err), { cause: err });
+    }
+  },
+
+  updateResource: async(resource, id, payload) => {
+    const endpoint = `${RESOURCE_ENDPOINTS[resource]}/${id}`;
+    try {
+      const { data } = await apiClient.patch(endpoint, payload);
+      await get().loadResource(resource);
+      return data;
+    } catch(err) {
+      throw new Error(extractErrorMessage(err), { cause: err });
+    }
+  }
 }));

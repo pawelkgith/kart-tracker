@@ -32,8 +32,7 @@ export function DetailPage({ resourceName, backTo }: DetailPageProps) {
             Informations
           </div>
           <p className="mt-3 text-sm text-foreground-secondary">
-            Tutaj wyświetlimy pola obiektu <span className="font-mono text-foreground">{resourceName}</span> o ID{' '}
-            <span className="font-mono text-primary">#{id}</span>.
+            Placeholder
           </p>
         </Card>
 
@@ -42,7 +41,7 @@ export function DetailPage({ resourceName, backTo }: DetailPageProps) {
             Relations
           </div>
           <p className="mt-3 text-sm text-foreground-secondary">
-            Sekcja na powiązane rekordy (np. sesje kierowcy lub toru).
+            Placeholder
           </p>
         </Card>
       </div>

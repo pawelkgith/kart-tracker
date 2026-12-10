@@ -3,10 +3,11 @@ import { Card } from '../components/ui/Card';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
 import { useTrackerStore } from '../store/useTrackerStore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Driver } from '../types/api';
 import { DataTable, type Column } from '../components/ui/DataTable';
-import { Pagination } from '../components/ui';
+import { DriverFormModal, Pagination, type DriverFormPayload } from '../components/ui';
+import { SquarePen } from 'lucide-react';
 
 export function DriversPage() {
   const navigate = useNavigate();
@@ -15,10 +16,37 @@ export function DriversPage() {
   const setResourcePage = useTrackerStore((state) => state.setResourcePage);
   const setResourceLimit = useTrackerStore((state) => state.setResourceLimit);
   const toggleResourceSort = useTrackerStore((state) => state.toggleResourceSort);
+  const createResource = useTrackerStore((state) => state.createResource);
+  const updateResource = useTrackerStore((state) => state.updateResource);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
 
   useEffect(() => {
       loadResource('drivers');
   }, [loadResource]);
+
+  const openCreateModal = () => {
+    setEditingDriver(null);
+    setIsOpen(true);
+  }
+
+  const openEditModal = (driver: Driver) => {
+    setEditingDriver(driver);
+    setIsOpen(true);
+  }
+
+  const closeModal = () => {
+    setEditingDriver(null);
+    setIsOpen(false);
+  }
+
+  const handleSubmitDriver = async (payload: DriverFormPayload) => {
+    if(editingDriver)
+      await updateResource('drivers', editingDriver.id, payload);
+    else
+      await createResource('drivers', payload);
+  }
 
   const columns: Column<Driver>[] = [
     {
@@ -43,6 +71,22 @@ export function DriversPage() {
       key: 'phoneEncrypted',
       header: 'Phone number',
       render: (row) => <span className="text-foreground-secondary font-semibold">{row.phoneEncrypted}</span>
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (row) => (
+        <Button 
+          type="button"
+          variant="ghost"
+          onClick={(e) => {
+            e.stopPropagation();
+            openEditModal(row);
+          }}
+        >
+          <SquarePen className="h-4 w-4" />
+        </Button>
+      )
     }
   ];
 
@@ -52,7 +96,7 @@ export function DriversPage() {
         tag="03 // Drivers"
         title="Drivers management"
         subtitle="Browse and manage drivers"
-        actions={<Button>+ Add driver</Button>}
+        actions={<Button onClick={openCreateModal}>+ Add driver</Button>}
       />
 
       {driversState.error && (
@@ -81,6 +125,13 @@ export function DriversPage() {
         offset={driversState.offset}
         onPageChange={(offset) => setResourcePage('drivers', offset)}
         onLimitChange={(limit) => setResourceLimit('drivers', limit)}
+      />
+
+      <DriverFormModal
+        isOpen={isOpen}
+        initialData={editingDriver}
+        onClose={closeModal}
+        onSubmitPayload={handleSubmitDriver}
       />
     </div>
   );
