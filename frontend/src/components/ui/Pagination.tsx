@@ -30,6 +30,7 @@ export function Pagination({
       <div className="text-xs text-muted">
         Showing{' '}
         <span className="font-mono text-foreground">{from}</span>
+        {"-"}
         <span className="font-mono text-foreground">{to}</span> of {' '}
         <span className="font-mono text-foreground">{total}</span> records
       </div>

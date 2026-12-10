@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Track } from './entities/track.entity.js';
 import { CreateTrackDto } from './dto/create-track.dto.js';
 import { UpdateTrackDto } from './dto/update-track.dto.js';
+import { QueryTracksDto } from './dto/query-tracks-dto.js';
 
 @Injectable()
 export class TracksService {
@@ -17,8 +18,28 @@ export class TracksService {
     return this.tracksRepo.save(entity);
   }
 
-  findAll(): Promise<Track[]> {
-    return this.tracksRepo.find({ order: {id: "ASC" } });
+  async findAll(query: QueryTracksDto) {
+    const limit = query.limit ?? 20;
+    const offset = query.offset ?? 0;
+    const sortBy = query.sortBy ?? 'id';
+    const order = query.order ?? 'ASC';
+
+    const qb = this.tracksRepo.createQueryBuilder('track');
+
+    if(sortBy === 'name' || sortBy === 'location')
+      qb.orderBy(`LOWER(track.${sortBy})`, order);
+    else
+      qb.orderBy(`track.${sortBy}`, order);
+
+    const [data, total] = await qb.take(limit).skip(offset).getManyAndCount();
+
+    return {
+      data,
+      total,
+      count: data.length,
+      offset,
+      limit
+    };
   }
 
   async findOne(id: number): Promise<Track> {

@@ -7,12 +7,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { TracksService } from "./tracks.service.js";
 import { CreateTrackDto } from "./dto/create-track.dto.js";
 import { UpdateTrackDto } from "./dto/update-track.dto.js";
 import { SessionsService } from "../sessions/sessions.service.js";
+import { QueryTracksDto } from "./dto/query-tracks-dto.js";
 
 @ApiTags("Tracks")
 @Controller('tracks')
@@ -28,8 +30,8 @@ export class TracksController {
   }
 
   @Get()
-  findAll() {
-    return this.tracksService.findAll();
+  findAll(@Query() query: QueryTracksDto) {
+    return this.tracksService.findAll(query);
   }
 
   @Get(":id/sessions")

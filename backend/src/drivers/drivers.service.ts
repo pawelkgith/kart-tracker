@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Driver } from './entities/driver.entity.js';
 import { CreateDriverDto } from './dto/create-driver.dto.js';
 import { UpdateDriverDto } from './dto/update-driver.dto.js';
+import { QueryDriversDto } from './dto/query-drivers.dto.js';
 
 @Injectable()
 export class DriversService {
@@ -21,8 +22,28 @@ export class DriversService {
     return this.driversRepo.save(entity);
   }
 
-  findAll(): Promise<Driver[]> {
-    return this.driversRepo.find({ order: { id: "ASC" } });
+  async findAll(query: QueryDriversDto) {
+    const limit = query.limit ?? 20;
+    const offset = query.offset ?? 0;
+    const sortBy = query.sortBy ?? 'id'
+    const order = query.order ?? 'ASC';
+
+    const qb = this.driversRepo.createQueryBuilder('driver');
+
+    if(sortBy === 'nickname' || sortBy === 'email')
+      qb.orderBy(`LOWER(driver.${sortBy})`, order);
+    else
+      qb.orderBy(`driver.${sortBy}`, order);
+
+    const [data, total] = await qb.take(limit).skip(offset).getManyAndCount();
+
+    return {
+      data,
+      total,
+      count: data.length,
+      offset,
+      limit
+    };
   }
 
   async findOne(id: number): Promise<Driver> {

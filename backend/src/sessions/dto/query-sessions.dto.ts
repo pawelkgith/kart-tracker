@@ -20,8 +20,8 @@ export class QuerySessionsDto {
     default: 'bestLapMs',
   })
   @IsOptional()
-  @IsIn(['bestLapMs', 'sessionDate', 'createdAt', 'id'])
-  sortBy?: 'bestLapMs' | 'sessionDate' | 'createdAt' | 'id' = 'bestLapMs';
+  @IsIn(['bestLapMs', 'sessionDate', 'createdAt', 'id', 'driverId', 'trackId', "title"])
+  sortBy?: 'bestLapMs' | 'sessionDate' | 'createdAt' | 'id'  | "driverId" | "trackId" | "title" = 'bestLapMs'
 
   @ApiPropertyOptional({ enum: ['ASC', 'DESC'], default: 'ASC' })
   @IsOptional()

@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, Query } from '@nestjs/common';
 import { DriversService } from './drivers.service.js';
 import { CreateDriverDto } from './dto/create-driver.dto.js';
 import { UpdateDriverDto } from './dto/update-driver.dto.js';
 import { ApiTags } from '@nestjs/swagger';
 import { SessionsService } from '../sessions/sessions.service.js';
+import { QueryDriversDto } from './dto/query-drivers.dto.js';
 
 @ApiTags('Drivers')
 @Controller('drivers')
@@ -19,8 +20,8 @@ export class DriversController {
   }
 
   @Get()
-  findAll() {
-    return this.driversService.findAll();
+  findAll(@Query() query: QueryDriversDto) {
+    return this.driversService.findAll(query);
   }
 
   @Get(':id/sessions')
