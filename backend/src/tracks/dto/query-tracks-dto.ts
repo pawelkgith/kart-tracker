@@ -16,8 +16,8 @@ export class QueryTracksDto {
   offset?: number = 0;
 
   @IsOptional()
-  @IsIn(['id', 'name', 'location', 'createdAt'])
-  sortBy?: 'id' | 'name' | 'location' | 'createdAt' = 'id';
+  @IsIn(['id', 'name', 'location', 'createdAt', 'city', 'lengthMeters'])
+  sortBy?: 'id' | 'name' | 'location' | 'createdAt' | 'city' | 'lengthMeters' = 'id';
 
   @IsOptional()
   @IsIn(['ASC', 'DESC'])

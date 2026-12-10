@@ -9,16 +9,17 @@ export interface Driver {
 export interface Track {
   id: number;
   name: string;
-  location: string;
-  lengthMeters: number;
+  city: string;
+  lengthMeters?: number | null;
   createdAt?: string;
 }
 
 export interface Session {
   id: number;
   title?: string;
+  notes?: string;
   bestLapMs: number;
-  date?: string;
+  sessionDate?: string;
   driverId: number;
   trackId: number;
   driver?: Driver;

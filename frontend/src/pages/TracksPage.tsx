@@ -5,8 +5,10 @@ import { Button } from '../components/ui/Button';
 import { useTrackerStore } from '../store/useTrackerStore';
 import type { Track } from '../types/api';
 import { DataTable, type Column } from '../components/ui/DataTable';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pagination } from '../components/ui';
+import { TrackFormModal } from '../components/ui/TrackFormModal';
+import { SquarePen } from "lucide-react";
 
 export function TracksPage() {
   const navigate = useNavigate();
@@ -15,7 +17,42 @@ export function TracksPage() {
   const setResourcePage = useTrackerStore((state) => state.setResourcePage);
   const setResourceLimit = useTrackerStore((state) => state.setResourceLimit);
   const toggleResourceSort = useTrackerStore((state) => state.toggleResourceSort);
+  const createResource = useTrackerStore((state) => state.createResource);
+  const updateResource = useTrackerStore((state) => state.updateResource);
 
+  const [isOpen, setIsOpen] = useState(false);
+  const [editingTrack, setEditingTrack] = useState<Track | null>(null);
+
+  useEffect(() => {
+    loadResource('tracks')
+  }, [loadResource]);
+
+  const openCreateModal = () => {
+    setEditingTrack(null);
+    setIsOpen(true);
+  }
+
+  const openEditModal = (track: Track) => {
+    setEditingTrack(track);
+    setIsOpen(true);
+  }
+
+  const closeModal = () => {
+    setIsOpen(false);
+    setEditingTrack(null);
+  }
+
+  const handleSubmitTrack = async(payload: {
+    name: string;
+    city: string | null;
+    lengthMeters: number | undefined;
+  }) => {
+    if(editingTrack) {
+      await updateResource('tracks', editingTrack.id, payload)
+    } else {
+      await createResource('tracks', payload);
+    }
+  }
 
   const columns: Column<Track>[] = [
     {
@@ -31,16 +68,35 @@ export function TracksPage() {
       render: (row) => <span className="font-semibold text-foreground">{row.name}</span>
     },
     {
-      key: 'location',
-      header: 'Location',
+      key: 'city',
+      header: 'City',
       sortable: true,
-      render: (row) => <span className="font-medium text-foreground">{row.location ?? 'Not recorded'}</span> 
+      render: (row) => <span className="font-medium text-foreground">{row.city ?? 'Not recorded'}</span> 
+    },
+    {
+      key: 'lengthMeters',
+      header: 'Length (m)',
+      sortable: true,
+      render: (row) => <span className="font-mono text-primary">{row.lengthMeters ?? 'Not recorded'}</span>
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (row) => (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={(e) => {
+            e.stopPropagation();
+            openEditModal(row);
+          }}
+        >
+          <SquarePen className="h-4 w-4" />
+        </Button>
+      )
     }
   ];
-
-  useEffect(() => {
-    loadResource('tracks')
-  }, [loadResource]);
 
   return (
     <div>
@@ -48,7 +104,7 @@ export function TracksPage() {
         tag="02 // Tracks"
         title="Karting tracks"
         subtitle="Browse and manage racing tracks"
-        actions={<Button>+ Add track</Button>}
+        actions={<Button onClick={openCreateModal}>+ Add track</Button>}
       />
 
       {tracksState.error && (
@@ -77,6 +133,13 @@ export function TracksPage() {
         offset={tracksState.offset}
         onPageChange={(offset) => setResourcePage('tracks', offset)}
         onLimitChange={(limit) => setResourceLimit('tracks', limit)}
+      />
+
+      <TrackFormModal
+        isOpen={isOpen}
+        initialData={editingTrack}
+        onClose={closeModal}
+        onSubmitPayload={handleSubmitTrack}
       />
     </div>
   );

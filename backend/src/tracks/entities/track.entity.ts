@@ -15,6 +15,9 @@ export class Track {
     @CreateDateColumn()
     createdAt: Date;
 
+    @Column({ type: 'int', nullable: true })
+    lengthMeters: number | null;
+
     @OneToMany(() => Session, (session) => session.track)
     sessions: Session[];
 }
