@@ -17,9 +17,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        host: !process.env.DB_HOST || process.env.DB_HOST === 'db'
-          ? '127.0.0.1'
-          : process.env.DB_HOST,
+        host: config.get<string>('DB_HOST', '127.0.0.1'),
         port: Number(process.env.DB_PORT || 5432),
         username: config.get<string>('DB_USER', 'kart_user'),
         password: config.get<string>('DB_PASSWORD', 'kart_password_dev'),
