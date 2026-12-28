@@ -1,7 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { Card } from "../components/ui/Card";
-import { PageHeader } from "../components/ui";
-import { Button } from "../components/ui";
+import { Card, PageHeader, Button } from "../components";
 
 export interface DetailPageProps {
   readonly resourceName: 'Session' | 'Track' | 'Driver';

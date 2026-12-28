@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import { Card } from "../components/ui";
-import { PageHeader } from "../components/ui";
-import { Button } from "../components/ui";
+import { Card, PageHeader, Button } from "../components/ui";
 
 const sections = [
   {

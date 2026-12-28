@@ -1,14 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Card } from '../components/ui/Card';
-import { PageHeader } from '../components/ui/PageHeader';
-import { Button } from '../components/ui/Button';
+import { Card, PageHeader, Button, Pagination, DataTable, TrackFormModal, ConfirmModal } from '../components';
+import type { Column } from "../components"
 import { useTrackerStore } from '../store/useTrackerStore';
 import type { Track } from '../types/api';
-import { DataTable, type Column } from '../components/ui/DataTable';
 import { useEffect, useState } from 'react';
-import { Pagination } from '../components/ui';
-import { TrackFormModal } from '../components/ui/TrackFormModal';
-import { SquarePen } from "lucide-react";
+import { SquarePen, Trash2 } from "lucide-react";
 
 export function TracksPage() {
   const navigate = useNavigate();
@@ -19,9 +15,13 @@ export function TracksPage() {
   const toggleResourceSort = useTrackerStore((state) => state.toggleResourceSort);
   const createResource = useTrackerStore((state) => state.createResource);
   const updateResource = useTrackerStore((state) => state.updateResource);
+  const deleteResource = useTrackerStore((state) => state.deleteResource);
 
   const [isOpen, setIsOpen] = useState(false);
   const [editingTrack, setEditingTrack] = useState<Track | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deletingTrack, setDeletingTrack] = useState<Track | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     loadResource('tracks')
@@ -54,6 +54,32 @@ export function TracksPage() {
     }
   }
 
+  const openDeleteModal = (track: Track) => {
+    setDeleteError(null);
+    setDeletingTrack(track);
+  }
+
+  const closeDeleteModal = () => {
+    if(isDeleting) return;
+    setDeleteError(null);
+    setDeletingTrack(null);
+  }
+
+  const handleConfirmDelete = async() => {
+    if(!deletingTrack) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try { 
+      await deleteResource('tracks', deletingTrack.id);
+      setDeletingTrack(null);
+    } catch(err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete track');
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   const columns: Column<Track>[] = [
     {
       key: 'id',
@@ -82,18 +108,31 @@ export function TracksPage() {
     {
       key: 'actions',
       header: 'Actions',
-      align: 'right',
+      align: 'center',
       render: (row) => (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={(e) => {
-            e.stopPropagation();
-            openEditModal(row);
-          }}
-        >
-          <SquarePen className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center justify-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditModal(row);
+            }}
+          >
+            <SquarePen className="h-4 w-4" />
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              openDeleteModal(row);
+            }}
+          >
+            <Trash2 className="h-4 w-4 hover:text-danger transition-colors" />
+          </Button>
+        </div>
       )
     }
   ];
@@ -140,6 +179,23 @@ export function TracksPage() {
         initialData={editingTrack}
         onClose={closeModal}
         onSubmitPayload={handleSubmitTrack}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(deletingTrack)}
+        tag={deletingTrack ? `DELETE // TRACK #${deletingTrack.id}` : "DELETE // TRACK"}
+        title="Delete track?"
+        description={
+          deletingTrack 
+            ? `Are you sure you want to delete track "${deletingTrack.name}?" This action cannot be undone.`
+            : "Are you sure you want to delete this track? This action cannot be undone."
+        }
+        confirmLabel="Delete track"
+        cancelLabel="Cancel"
+        isSubmitting={isDeleting}
+        error={deleteError}
+        onConfirm={handleConfirmDelete}
+        onClose={closeDeleteModal}
       />
     </div>
   );

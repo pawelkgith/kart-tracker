@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { FormModal } from '../ui/FormModal';
-import { FormField, inputClassName } from '../ui/FormField';
+import { FormModal } from './FormModal';
+import { FormField, inputClassName } from '../ui';
 import type { Track } from '../../types/api';
 
 export interface TrackFormModalProps {

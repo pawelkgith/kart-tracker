@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
-import { FormField, inputClassName } from "./FormField";
+import { FormField, inputClassName } from "../ui";
 import type { Driver, Session, Track } from "../../types/api";
 import { FormModal } from "./FormModal";
 
