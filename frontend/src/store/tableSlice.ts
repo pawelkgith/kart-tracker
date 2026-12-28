@@ -1,4 +1,4 @@
-import type { SortOrder } from '../components/ui/DataTable';
+import type { SortOrder } from '../components';
 
 export interface TableSliceState<T> {
   items: T[];

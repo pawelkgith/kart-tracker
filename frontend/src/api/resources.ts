@@ -1,6 +1,6 @@
 import { apiClient, extractErrorMessage } from "./client";
 import type { Driver, PaginatedResponse, Session, Track } from "../types/api";
-import type { SortOrder } from "../components/ui/DataTable";
+import type { SortOrder } from "../components";
 
 export interface SessionsQueryParams {
   limit: number;

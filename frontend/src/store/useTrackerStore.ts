@@ -2,7 +2,7 @@ import type { Driver, PaginatedResponse, Session, Track } from "../types/api";
 import { createInitialTableState, type TableQueryOverrides, type TableSliceState } from "./tableSlice";
 import { apiClient, extractErrorMessage } from "../api/client";
 import { create } from "zustand";
-import type { SortOrder } from "../components/ui/DataTable";
+import type { SortOrder } from "../components";
 
 export type TableResource = 'sessions' | 'drivers' | 'tracks';
 
@@ -17,7 +17,7 @@ interface TrackerState {
   drivers: TableSliceState<Driver>;
   tracks: TableSliceState<Track>;
 
-  loadResource: (resource: TableResource, overrides?: TableQueryOverrides) => Promise<void>;
+  loadResource: (resource: TableResource, overrides?: TableQueryOverrides & { persistQuery?: boolean}) => Promise<void>;
   setResourcePage: (resource: TableResource, newOffset: number) => Promise<void>;
   setResourceLimit: (resource: TableResource, newLimit: number) => Promise<void>;
   toggleResourceSort: (resource: TableResource, columnKey: string) => Promise<void>;
@@ -30,6 +30,7 @@ interface TrackerState {
     id: number,
     payload: TBody
   ) => Promise<TData>;
+  deleteResource: (resource: TableResource, id: number) => Promise<void>;
 };
 
 function normalizePaginated<T>(
@@ -56,6 +57,8 @@ export const useTrackerStore = create<TrackerState>((set, get) => ({
 
   loadResource: async (resource, overrides) => {
     const current = get()[resource];
+    const persistQuery = overrides?.persistQuery ?? true;
+
     const nextLimit = overrides?.limit ?? current.limit;
     const nextOffset = overrides?.offset ?? current.offset;
     const nextSortBy = overrides?.sortBy ?? current.sortBy;
@@ -66,10 +69,9 @@ export const useTrackerStore = create<TrackerState>((set, get) => ({
         ...state[resource],
         isLoading: true,
         error: null,
-        limit: nextLimit,
-        offset: nextOffset,
-        sortBy: nextSortBy,
-        order: nextOrder
+        ...(persistQuery
+          ? { limit: nextLimit, offset: nextOffset, sortBy: nextSortBy, order: nextOrder }
+          : {}),
       },
     }));
 
@@ -150,5 +152,20 @@ export const useTrackerStore = create<TrackerState>((set, get) => ({
     } catch(err) {
       throw new Error(extractErrorMessage(err), { cause: err });
     }
-  }
+  },
+
+  deleteResource: async (resource, id) => {
+    const endpoint = `${RESOURCE_ENDPOINTS[resource]}/${id}`;
+    try {
+      await apiClient.delete(endpoint);
+
+      const { limit, offset, items } = get()[resource];
+      const nextOffset = 
+        items.length === 1 && offset > 0 ? Math.max(0, offset - limit) : offset;
+      
+      await get().loadResource(resource, { offset: nextOffset });
+    } catch(err) {
+      throw new Error(extractErrorMessage(err), { cause: err });
+    }
+  },
 }));

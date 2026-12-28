@@ -1,5 +1,5 @@
 import { useEffect, type SubmitEvent, type ReactNode } from "react";
-import { Button } from "./Button";
+import { Button } from "../ui";
 
 export interface FormModalProps {
   readonly isOpen: boolean;
