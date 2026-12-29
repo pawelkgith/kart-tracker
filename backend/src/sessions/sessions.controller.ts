@@ -30,6 +30,11 @@ export class SessionsController {
     return this.sessionsService.findAll(query);
   }
 
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.sessionsService.findOne(id);
+  }
+
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateSessionDto) {
     return this.sessionsService.update(id, dto);

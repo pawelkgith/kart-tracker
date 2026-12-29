@@ -5,12 +5,7 @@ import { useTrackerStore } from '../store/useTrackerStore';
 import type { Session } from "../types/api";
 import { useEffect, useState } from 'react';
 import { SquarePen, Trash2 } from 'lucide-react';
-
-const formatLapTime = (ms: number): string => {
-  const minutes = Math.floor(ms/ 60000);
-  const seconds = ((ms % 60000) / 1000).toFixed(3);
-  return minutes > 0 ? `${minutes}:${seconds.padStart(6, '0')}` : `${seconds}s`;
-};
+import { formatLapTime } from '../lib/format';
 
 export function SessionsPage() {
   const navigate = useNavigate();
