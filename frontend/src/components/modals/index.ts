@@ -1,6 +1,6 @@
 export type { FormModalProps } from "./FormModal";
 export { FormModal } from "./FormModal";
-export type { TrackFormModalProps } from "./TrackFormModal";
+export type { TrackFormModalProps, TrackFormPayload } from "./TrackFormModal";
 export { TrackFormModal } from "./TrackFormModal";
 export type { SessionFormPayload, SessionFormModalProps } from "./SessionFormModal";
 export { SessionFormModal } from "./SessionFormModal";

@@ -222,5 +222,5 @@ export function SessionDetailPage() {
         }}
       />
     </>
-  )
+  );
 };

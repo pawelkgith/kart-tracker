@@ -10,7 +10,7 @@ export interface Track {
   id: number;
   name: string;
   city: string;
-  lengthMeters?: number | null;
+  lengthMeters: number;
   createdAt?: string;
 }
 

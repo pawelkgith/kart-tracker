@@ -7,8 +7,14 @@ export interface TrackFormModalProps {
   readonly isOpen: boolean;
   readonly initialData?: Track | null;
   readonly onClose: () => void;
-  readonly onSubmitPayload: (payload: { name: string; city: string | null; lengthMeters: number | undefined }) => Promise<void>;
+  readonly onSubmitPayload: (payload: { name: string; city: string; lengthMeters: number }) => Promise<void>;
 }
+
+export interface TrackFormPayload {
+  name: string;
+  city: string;
+  lengthMeters?: number;
+};
 
 export function TrackFormModal({
   isOpen,
@@ -20,7 +26,7 @@ export function TrackFormModal({
 
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
-  const [length, setLength] = useState<number | undefined>(undefined);
+  const [length, setLength] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +36,7 @@ export function TrackFormModal({
     /* eslint-disable-next-line react-hooks/set-state-in-effect */
     setName(initialData?.name ?? '');
     setCity(initialData?.city ?? '');
-    setLength(initialData?.lengthMeters ?? undefined);
+    setLength(initialData?.lengthMeters ?? 0);
     setError(null);
   }, [isOpen, initialData]);
 
@@ -48,8 +54,8 @@ export function TrackFormModal({
     try {
       await onSubmitPayload({
         name: name.trim(),
-        city: city.trim() || null,
-        lengthMeters: length || undefined
+        city: city.trim(),
+        lengthMeters: length
       });
       onClose();
     } catch (err) {
@@ -83,10 +89,11 @@ export function TrackFormModal({
         />
       </FormField>
 
-      <FormField label="Location" htmlFor="track-location" hint="Optional">
+      <FormField label="Location" htmlFor="track-location">
         <input
           id="track-location"
           type="text"
+          required
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="e.g. Rzeszów, Poland"
@@ -99,7 +106,7 @@ export function TrackFormModal({
           id="track-length"
           type="number"
           value={length}
-          onChange={(e) => setLength(e.target.value === '' ? undefined : Number(e.target.value))}
+          onChange={(e) => setLength(e.target.value === '' ? 0 : Number(e.target.value))}
           placeholder="e.g. 600"
           className={inputClassName}
         />

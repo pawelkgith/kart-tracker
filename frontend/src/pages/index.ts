@@ -5,3 +5,4 @@ export { SessionsPage } from "./SessionsPage";
 export { TracksPage } from "./TracksPage";
 export { DriversPage } from "./DriversPage";
 export { SessionDetailPage } from "./SessionDetailPage";
+export { TrackDetailPage } from "./TrackDetailPage";

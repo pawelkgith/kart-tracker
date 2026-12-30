@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, PageHeader, Button, Pagination, DataTable, TrackFormModal, ConfirmModal } from '../components';
-import type { Column } from "../components"
+import type { Column, TrackFormPayload } from "../components"
 import { useTrackerStore } from '../store/useTrackerStore';
 import type { Track } from '../types/api';
 import { useEffect, useState } from 'react';
@@ -42,11 +42,7 @@ export function TracksPage() {
     setEditingTrack(null);
   }
 
-  const handleSubmitTrack = async(payload: {
-    name: string;
-    city: string | null;
-    lengthMeters: number | undefined;
-  }) => {
+  const handleSubmitTrack = async(payload: TrackFormPayload) => {
     if(editingTrack) {
       await updateResource('tracks', editingTrack.id, payload)
     } else {
