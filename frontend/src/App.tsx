@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MainLayout } from "./layouts";
-import { DetailPage, DriversPage, OverviewPage, SessionDetailPage, SessionsPage, TrackDetailPage, TracksPage } from "./pages";
+import { DriverDetailPage, DriversPage, OverviewPage, SessionDetailPage, SessionsPage, TrackDetailPage, TracksPage } from "./pages";
 
 export const App = () => {
   return (
@@ -21,7 +21,7 @@ export const App = () => {
           <Route path="/drivers" element={<DriversPage />} />
           <Route
             path="/drivers/:id"
-            element={<DetailPage resourceName="Driver" backTo="/drivers" />}
+            element={<DriverDetailPage />}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
